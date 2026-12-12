@@ -12,10 +12,14 @@ function checkAdmin(req) {
 
 export async function POST(req) {
   if (!checkAdmin(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const { tenantId } = await req.json()
+  const { tenantId, ghlToken } = await req.json()
 
-  const { data: tenant, error } = await supabaseAdmin.from('dd_tenants').select('*').eq('id', tenantId).single()
-  if (error || !tenant) return NextResponse.json({ error: 'Tenant not found' }, { status: 404 })
+  const { data: row, error } = await supabaseAdmin.from('dd_tenants').select('*').eq('id', tenantId).single()
+  if (error || !row) return NextResponse.json({ error: 'Tenant not found' }, { status: 404 })
+  // TaxIntake Pro firms connected through the GoHighLevel app have no saved
+  // token here: TaxIntake Pro sends a fresh one with the request (admin key
+  // only). It is used for this call and never stored.
+  const tenant = typeof ghlToken === 'string' && ghlToken.trim() ? { ...row, ghl_pit: ghlToken.trim() } : row
   if (!tenant.ghl_pit || !tenant.location_id) return NextResponse.json({ error: 'GHL credentials not configured' }, { status: 400 })
 
   let createResult
