@@ -175,8 +175,17 @@ Respond ONLY with valid JSON, no markdown, no code fences, no explanation before
   }
 }
 
+// Retired: this product's wizard is no longer in use. Answers 404 unless the
+// admin secret (DD_ADMIN_SECRET) is sent as the x-admin-key header.
+function isAdmin(req) {
+  const want = Buffer.from(process.env.DD_ADMIN_SECRET || '');
+  const got = Buffer.from(String((req.headers && req.headers['x-admin-key']) || ''));
+  return want.length > 0 && got.length === want.length && require('crypto').timingSafeEqual(got, want);
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!isAdmin(req)) return res.status(404).json({ error: 'Not found' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
