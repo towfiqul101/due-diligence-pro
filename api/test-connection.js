@@ -1,3 +1,12 @@
+// Diagnostics only. Answers 404 unless the admin secret (DD_ADMIN_SECRET) is
+// sent as the x-admin-key header: never in the address, which lands in logs.
+// No secret set on the server means nobody gets in.
+function isAdmin(req) {
+  const want = Buffer.from(process.env.DD_ADMIN_SECRET || '');
+  const got = Buffer.from(String((req.headers && req.headers['x-admin-key']) || ''));
+  return want.length > 0 && got.length === want.length && require('crypto').timingSafeEqual(got, want);
+}
+
 /**
  * Diagnostic endpoint — checks env vars, Supabase, GHL scopes, and contacts.
  * GET /api/test-connection
@@ -6,6 +15,7 @@
 
 module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!isAdmin(req)) return res.status(404).json({ error: 'Not found' });
 
   var testEmail = req.query.email || null;
   var results = {
@@ -13,7 +23,7 @@ module.exports = async function handler(req, res) {
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ? 'SET' : 'MISSING',
       SUPABASE_URL: process.env.SUPABASE_URL ? 'SET' : 'MISSING',
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ? 'SET' : 'MISSING',
-      DD_LOCATIONS: process.env.DD_LOCATIONS || 'NOT SET',
+      DD_LOCATIONS: process.env.DD_LOCATIONS ? 'SET' : 'NOT SET',
     },
     timestamp: new Date().toISOString()
   };
@@ -46,8 +56,7 @@ module.exports = async function handler(req, res) {
             location_id: t.location_id,
             status: t.status,
             firm_name: t.firm_name,
-            has_pit: !!t.ghl_pit,
-            pit_preview: t.ghl_pit ? (String(t.ghl_pit).substring(0, 8) + '...') : null
+            has_pit: !!t.ghl_pit
           };
         }) : []
       };
