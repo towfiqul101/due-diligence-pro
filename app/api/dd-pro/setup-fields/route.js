@@ -1,14 +1,10 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { checkAdmin } from '@/lib/admin-key'
 import { createDDCustomFields, verifyDDFields } from '@/lib/dd-ghl'
 
 // BACKUP/REPAIR tool. Primary setup = GHL Snapshot import.
 // Use when a customer's fields got deleted or they didn't import the snapshot correctly.
-
-function checkAdmin(req) {
-  const key = req.headers.get('x-admin-key') || new URL(req.url).searchParams.get('key')
-  return key === process.env.DD_ADMIN_SECRET
-}
 
 export async function POST(req) {
   if (!checkAdmin(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
