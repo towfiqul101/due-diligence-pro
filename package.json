@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/debug-gate.test.cjs"
+    "test": "node --test tests/debug-gate.test.cjs tests/admin-key.test.mjs tests/signup-closed.test.mjs"
   },
   "engines": {
     "node": "24.x"

@@ -35,9 +35,9 @@ function NewTenantModal({ onClose, onCreated, adminKey }) {
     if (!form.firm_name || !form.owner_email) { setError('Firm name and email are required'); return }
     setSaving(true)
     setError('')
-    const res = await fetch(`/api/dd-pro/admin/tenants?key=${adminKey}`, {
+    const res = await fetch('/api/dd-pro/admin/tenants', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
       body: JSON.stringify(form),
     })
     const d = await res.json()
@@ -122,7 +122,7 @@ function EmbedModal({ tenant, onClose, adminKey }) {
   const [copied, setCopied] = useState('')
 
   useEffect(() => {
-    fetch(`/api/dd-pro/embed-codes?tenantId=${tenant.id}&key=${adminKey}`)
+    fetch(`/api/dd-pro/embed-codes?tenantId=${tenant.id}`, { headers: { 'x-admin-key': adminKey } })
       .then(r => r.json())
       .then(d => { setCodes(d); setLoading(false) })
       .catch(() => setLoading(false))
@@ -233,9 +233,9 @@ function EditModal({ tenant, onClose, onSaved, adminKey }) {
   async function save() {
     setSaving(true)
     setMsg('')
-    const res = await fetch(`/api/dd-pro/admin/tenants/${tenant.id}?key=${adminKey}`, {
+    const res = await fetch(`/api/dd-pro/admin/tenants/${tenant.id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
       body: JSON.stringify(form),
     })
     const d = await res.json()
@@ -352,14 +352,9 @@ export default function AdminPage() {
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [showNewTenant, setShowNewTenant] = useState(false)
 
-  useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get('key')
-    if (k) { setAdminKey(k); setAuthed(true) }
-  }, [])
-
   const loadTenants = useCallback(async (key) => {
     setLoading(true)
-    const res = await fetch(`/api/dd-pro/admin/tenants?key=${key}`)
+    const res = await fetch('/api/dd-pro/admin/tenants', { headers: { 'x-admin-key': key } })
     if (!res.ok) { setAuthed(false); setLoading(false); return }
     const d = await res.json()
     setTenants(d.tenants || [])
@@ -386,7 +381,7 @@ export default function AdminPage() {
   }
 
   async function deleteTenant(id) {
-    await fetch(`/api/dd-pro/admin/tenants/${id}?key=${adminKey}`, { method: 'DELETE' })
+    await fetch(`/api/dd-pro/admin/tenants/${id}`, { method: 'DELETE', headers: { 'x-admin-key': adminKey } })
     setTenants(t => t.filter(x => x.id !== id))
     setDeleteConfirm(null)
   }

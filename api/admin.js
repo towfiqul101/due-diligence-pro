@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'crypto'
+
 function getLocations() {
   try { return JSON.parse(process.env.DD_LOCATIONS || '[]'); }
   catch(e) { return []; }
@@ -6,8 +8,10 @@ function getLocations() {
 export default function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const adminKey = req.query.key || req.headers['x-admin-key'];
-  if (!adminKey || adminKey !== process.env.DD_ADMIN_KEY) {
+  // The key counts only as the x-admin-key header, never in the address.
+  const want = Buffer.from(process.env.DD_ADMIN_KEY || '');
+  const got = Buffer.from(String(req.headers['x-admin-key'] || ''));
+  if (!(want.length > 0 && got.length === want.length && timingSafeEqual(got, want))) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

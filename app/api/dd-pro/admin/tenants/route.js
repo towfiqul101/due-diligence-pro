@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-
-function checkAdmin(req) {
-  const key = req.headers.get('x-admin-key') || new URL(req.url).searchParams.get('key')
-  return key === process.env.DD_ADMIN_SECRET
-}
+import { checkAdmin } from '@/lib/admin-key'
 
 function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')

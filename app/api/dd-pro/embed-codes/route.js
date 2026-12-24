@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { checkAdmin } from '@/lib/admin-key'
 import { CLIENT_WIZARD_TEMPLATE, PREPARER_WIZARD_TEMPLATE, generateEmbedCode } from '@/lib/dd-embed-templates'
-
-function checkAdmin(req) {
-  const key = req.headers.get('x-admin-key') || new URL(req.url).searchParams.get('key')
-  return key === process.env.DD_ADMIN_SECRET
-}
 
 const BASE = process.env.NEXT_PUBLIC_WIZARD_BASE_URL || 'https://dd-wizard-api.vercel.app'
 

@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-
-function checkAdmin(req) {
-  const key = req.headers.get('x-admin-key') || new URL(req.url).searchParams.get('key')
-  return key === process.env.DD_ADMIN_SECRET
-}
+import { checkAdmin } from '@/lib/admin-key'
 
 const ALLOWED_PATCH_FIELDS = [
   'firm_name', 'owner_email', 'ghl_pit', 'location_id', 'status',

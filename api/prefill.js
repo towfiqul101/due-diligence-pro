@@ -141,8 +141,6 @@ function isAdmin(req) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!isAdmin(req)) return res.status(404).json({ error: 'Not found' });
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
