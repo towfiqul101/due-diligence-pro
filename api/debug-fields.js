@@ -1,4 +1,14 @@
+// Diagnostics only. Answers 404 unless the admin secret (DD_ADMIN_SECRET) is
+// sent as the x-admin-key header: never in the address, which lands in logs.
+// No secret set on the server means nobody gets in.
+function isAdmin(req) {
+  const want = Buffer.from(process.env.DD_ADMIN_SECRET || '');
+  const got = Buffer.from(String((req.headers && req.headers['x-admin-key']) || ''));
+  return want.length > 0 && got.length === want.length && require('crypto').timingSafeEqual(got, want);
+}
+
 module.exports = async (req, res) => {
+  if (!isAdmin(req)) return res.status(404).json({ error: 'Not found' });
   const locationId = req.query.loc || 'q9VHwhujUYrTkiqenfhm';
   const contactId = req.query.contactId;
 
