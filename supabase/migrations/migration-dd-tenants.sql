@@ -42,8 +42,8 @@ CREATE POLICY "Owners can read own dd_tenant"
   ON dd_tenants FOR SELECT
   USING (owner_user_id = auth.uid());
 
-CREATE POLICY "Owners can update own dd_tenant"
-  ON dd_tenants FOR UPDATE
-  USING (owner_user_id = auth.uid());
+-- No update policy: owners only read their row. Every write goes through the
+-- server (service role). The old update policy was removed 2026-12-24.
+DROP POLICY IF EXISTS "Owners can update own dd_tenant" ON dd_tenants;
 
 -- Service role bypasses RLS for admin panel
